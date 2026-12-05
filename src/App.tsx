@@ -37,6 +37,9 @@ const CoordinatorLogin = lazy(() => import("./pages/coordinator/CoordinatorLogin
 const PrincipalLogin = lazy(() => import("./pages/principal/PrincipalLogin"));
 const ParentLogin = lazy(() => import("./pages/parent/ParentLogin"));
 
+// Browser-only demo mode (sample data, no backend, no auth)
+const DemoApp = lazy(() => import("./demo/DemoApp"));
+
 // Lazy-loaded auth pages
 const ForgotPassword = lazy(() => import("./pages/auth/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/auth/ResetPassword"));
@@ -126,6 +129,10 @@ const App = () => (
                 </RouteErrorBoundary>
               </ProtectedRoute>
             } />
+
+            {/* Demo mode: separate from the real, protected routes */}
+            <Route path="/demo" element={<DemoApp />} />
+            <Route path="/demo/:role" element={<DemoApp />} />
 
             {/* Auth Routes */}
             <Route path="/auth/forgot-password" element={<ForgotPassword />} />

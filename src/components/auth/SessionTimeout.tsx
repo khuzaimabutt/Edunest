@@ -32,6 +32,7 @@ export default function SessionTimeout() {
   const cachedTimeoutMinutesRef = useRef<number | null>(null);
   const isAuthPage = location.pathname.startsWith("/auth/") ||
                      location.pathname.includes("/login") ||
+                     location.pathname.startsWith("/demo") ||
                      location.pathname === "/";
 
   const clearAllTimeouts = useCallback(() => {

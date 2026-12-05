@@ -1,4 +1,5 @@
 import { Helmet } from "react-helmet-async";
+import { DemoModeLink } from "@/components/DemoModeLink";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -311,6 +312,8 @@ const StudentLogin = () => {
               <p className="text-center text-sm text-muted-foreground mt-6">
                 {t("login.contactClassTeacher")}
               </p>
+
+              <DemoModeLink to="/demo/student" className="mt-6" />
             </div>
           </FadeIn>
         </main>

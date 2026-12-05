@@ -4,7 +4,14 @@ A comprehensive school management system designed for Pakistani schools.
 
 ## Live Demo
 
-**URL**: https://school-smart-pakistan.vercel.app/
+**URL**: https://edunest-learn.vercel.app/ (try /demo)
+
+## Demo mode
+
+The hosted database for this project is paused, so signing in on the live site does not work.
+Demo mode at `/demo` shows simplified student, teacher, parent and principal views with fictional
+sample data saved in your browser. It needs no account and does not connect to any backend.
+The demo accounts listed further down only apply if you connect your own Supabase project.
 
 ## Features
 
