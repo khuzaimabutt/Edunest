@@ -448,7 +448,7 @@
     "assignSubjectsToClass": "کلاس کو مضامین تفویض کریں",
     "assignSubjectsDesc": "منتخب کریں کہ اس کلاس میں کون سے مضامین پڑھائے جائیں گے۔",
     "noSubjectsAvailable": "کوئی مضامین دستیاب نہیں۔ پہلے مضامین شامل کریں۔",
-    "save": "محفوظ کریں",
+    "save": "تبدیلیاں محفوظ کریں",
     "noClassesYet": "ابھی تک کوئی کلاسز نہیں",
     "noClassesYetDesc": "شروع کرنے کے لیے اپنی پہلی کلاس بنائیں۔",
     "subjects": "مضامین",
@@ -558,7 +558,6 @@
     "newPassword": "نیا پاس ورڈ",
     "newPasswordPlaceholder": "موجودہ پاس ورڈ برقرار رکھنے کے لیے خالی چھوڑیں",
     "passwordOptionalHint": "یہ صرف اس صورت میں بھریں اگر آپ پاس ورڈ دوبارہ سیٹ کرنا چاہتے ہیں (کم از کم 8 حروف)۔",
-    "save": "تبدیلیاں محفوظ کریں",
     "toastNoChanges": "کوئی تبدیلی نہیں ملی۔ کم از کم ایک فیلڈ تبدیل کریں۔",
     "toastNameTooShort": "پورا نام کم از کم 2 حروف کا ہونا چاہیے۔",
     "toastStaffUpdated": "عملہ اپ ڈیٹ ہو گیا",
@@ -775,8 +774,7 @@
     "monitorAttendance": "حاضری اور ترقی کی نگرانی کریں",
     "trackAcademicPerformance": "تعلیمی کارکردگی ٹریک کریں",
     "receiveNotifications": "اسکول کی اطلاعات حاصل کریں",
-    "tooManyAttempts": "بہت زیادہ کوششیں",
-    "loginFailed": "لاگ ان ناکام"
+    "tooManyAttempts": "بہت زیادہ کوششیں"
   },
   "features": {
     "dailyAttendance": "روزانہ حاضری",
@@ -813,13 +811,9 @@
     "tagline": "جدید مینجمنٹ ٹولز کے ساتھ پاکستانی اسکولوں کو بااختیار بنانا۔ حاضری، ہوم ورک، نمبرات اور رابطہ - سب ایک پلیٹ فارم میں۔",
     "quickLinks": "فوری لنکس",
     "portals": "پورٹلز",
-    "contact": "رابطہ",
     "copyright": "2026 اسکول سمارٹ پاکستان۔ جملہ حقوق محفوظ ہیں۔",
     "privacyPolicy": "رازداری کی پالیسی",
-    "termsOfService": "سروس کی شرائط",
-    "location": "لاہور، پاکستان",
-    "phone": "+92-300-1234567",
-    "email": "info@schoolsmart.pk"
+    "termsOfService": "سروس کی شرائط"
   },
   "session": {
     "expiringTitle": "سیشن جلد ختم ہو رہا ہے",

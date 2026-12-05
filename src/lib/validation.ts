@@ -167,8 +167,30 @@ export function validateStudentId(studentId: string): { valid: boolean; error?: 
 /**
  * Parse Supabase auth error and return user-friendly message
  */
-export function parseAuthError(error: { message?: string; status?: number; code?: string } | null): string {
+export const DEMO_WAKING_MESSAGE = "The demo database is waking up. Please wait a minute and try again.";
+
+/** True when the backend could not be reached (network failure, gateway or server error). */
+export function isBackendUnreachable(error: { message?: string; status?: number; name?: string } | null | undefined): boolean {
+  if (!error) return false;
+  const message = error.message?.toLowerCase() || "";
+  const name = error.name?.toLowerCase() || "";
+  const status = error.status ?? 0;
+  return (
+    status >= 500 ||
+    message.includes("failed to fetch") ||
+    message.includes("networkerror") ||
+    message.includes("network error") ||
+    message.includes("load failed") ||
+    message.includes("timed out") ||
+    name.includes("authretryablefetcherror") ||
+    name.includes("authunknownerror")
+  );
+}
+
+export function parseAuthError(error: { message?: string; status?: number; code?: string; name?: string } | null): string {
   if (!error) return "An unexpected error occurred";
+
+  if (isBackendUnreachable(error)) return DEMO_WAKING_MESSAGE;
 
   const message = error.message?.toLowerCase() || "";
   const code = error.code?.toLowerCase() || "";

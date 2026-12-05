@@ -18,7 +18,7 @@
     --popover-foreground: 215 25% 15%;
 
     /* Primary - Vibrant Blue */
-    --primary: 199 89% 48%;
+    --primary: 199 89% 34%;
     --primary-foreground: 0 0% 100%;
 
     /* Secondary - Soft Blue */
@@ -27,7 +27,7 @@
 
     /* Muted */
     --muted: 200 20% 96%;
-    --muted-foreground: 215 15% 45%;
+    --muted-foreground: 215 20% 32%;
 
     /* Accent - Cyan */
     --accent: 186 100% 42%;
@@ -97,7 +97,7 @@
     --secondary-foreground: 200 20% 95%;
 
     --muted: 215 25% 16%;
-    --muted-foreground: 200 15% 60%;
+    --muted-foreground: 200 15% 72%;
 
     --accent: 186 100% 55%;
     --accent-foreground: 0 0% 100%;

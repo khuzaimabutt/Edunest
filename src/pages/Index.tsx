@@ -5,7 +5,6 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { RoleCard } from "@/components/RoleCard";
 import { StatsCard } from "@/components/StatsCard";
-import { Testimonials } from "@/components/Testimonials";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { WaveDivider } from "@/components/ui/section-divider";
 import { supabase } from "@/integrations/supabase/client";
@@ -51,7 +50,7 @@ const Index = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [showAllFaqs, setShowAllFaqs] = useState(false);
 
-  const { data: stats = { students: 0, teachers: 0, classes: 0, schools: 0 }, isLoading } = useQuery<Stats>({
+  const { data: stats, isLoading, isError } = useQuery<Stats>({
     queryKey: ["landing-stats"],
     queryFn: async () => {
       const [studentsResult, teachersResult, classesResult, schoolsResult] = await Promise.all([
@@ -75,12 +74,14 @@ const Index = () => {
     a: t(`landing.faq${i + 1}a`),
   }));
 
-  const statsData = [
-    { icon: Users, value: stats.students.toLocaleString(), label: t("landing.students") },
-    { icon: GraduationCap, value: stats.teachers.toLocaleString(), label: t("landing.teachers") },
-    { icon: BookOpen, value: stats.classes.toLocaleString(), label: t("landing.classes") },
-    { icon: Award, value: stats.schools.toLocaleString(), label: t("landing.schools") },
-  ];
+  const hasStats = !isLoading && !isError && !!stats &&
+    stats.students + stats.teachers + stats.classes + stats.schools > 0;
+  const statsData = stats ? [
+    { icon: Users, value: stats.students.toLocaleString(), label: t("landing.students"), n: stats.students },
+    { icon: GraduationCap, value: stats.teachers.toLocaleString(), label: t("landing.teachers"), n: stats.teachers },
+    { icon: BookOpen, value: stats.classes.toLocaleString(), label: t("landing.classes"), n: stats.classes },
+    { icon: Award, value: stats.schools.toLocaleString(), label: t("landing.schools"), n: stats.schools },
+  ].filter((x) => x.n > 0) : [];
 
   return (
     <div className="min-h-screen flex flex-col homepage-narrow">
@@ -101,7 +102,7 @@ const Index = () => {
 
       {/* Hero Section */}
       <main id="main-content">
-      <section className="relative bg-gradient-hero min-h-[85vh] flex items-center py-16 lg:py-24 overflow-hidden noise-overlay">
+      <section className="relative bg-gradient-hero flex items-center pt-8 pb-20 lg:pt-12 lg:pb-28 overflow-hidden noise-overlay">
         {/* Animated mesh gradient blobs */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="hero-blob" />
@@ -117,20 +118,20 @@ const Index = () => {
                   <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
                   {t("landing.welcomeBadge")}
                 </div>
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl xl:text-[2.7rem] font-extrabold text-foreground mb-6 leading-[1.1] tracking-tight">
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-foreground mb-6 leading-[1.08] tracking-tight">
                   {t("landing.heroTitle")}
                 </h1>
-                <p className="text-sm lg:text-base text-muted-foreground mb-8 max-w-lg leading-relaxed">
+                <p className="text-base lg:text-lg text-foreground/80 mb-8 max-w-xl leading-relaxed">
                   {t("landing.heroSubtitle")}
                 </p>
                 <div className="flex flex-wrap gap-4">
-                  <Button asChild size="default" className="btn-gradient-animated text-white shadow-button hover:shadow-lg hover:-translate-y-0.5 transition-all h-10 px-6 text-sm">
+                  <Button asChild size="default" className="btn-gradient-animated text-white shadow-button hover:shadow-lg hover:-translate-y-0.5 transition-all h-12 px-8 text-base">
                     <a href="#portals">
                       {t("landing.getStarted")}
                       <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
                     </a>
                   </Button>
-                  <Button asChild variant="outline" size="default" className="h-10 px-6 text-sm backdrop-blur-sm">
+                  <Button asChild variant="outline" size="default" className="h-12 px-8 text-base backdrop-blur-sm">
                     <a href="#features">{t("landing.learnMore")}</a>
                   </Button>
                 </div>
@@ -158,7 +159,8 @@ const Index = () => {
         <WaveDivider />
       </section>
 
-      {/* Stats Bar */}
+      {/* Stats Bar: shown only when real, non-zero counts are available */}
+      {hasStats && (
       <section className="py-16 pt-24 bg-card relative">
         <div className="container mx-auto px-4">
           <FadeInView>
@@ -173,13 +175,14 @@ const Index = () => {
               <StatsCard
                 key={stat.label}
                 icon={stat.icon}
-                value={isLoading ? "..." : stat.value}
+                value={stat.value}
                 label={stat.label}
               />
             ))}
           </div>
         </div>
       </section>
+      )}
 
       {/* Portal Selection */}
       <section id="portals" className="py-20 pt-24 bg-gradient-hero relative noise-overlay">
@@ -196,7 +199,7 @@ const Index = () => {
             </div>
           </FadeInView>
 
-          <StaggerContainer className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+          <StaggerContainer className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
             {roleConfigs.map((role) => (
               <StaggerItem key={role.titleKey}>
                 <RoleCard title={t(role.titleKey)} description={t(role.descKey)} icon={role.icon} href={role.href} colorClass={role.colorClass} />
@@ -232,16 +235,13 @@ const Index = () => {
                     <feature.icon className="w-6 h-6 text-primary" />
                   </div>
                   <h3 className="text-base font-semibold text-foreground mb-1.5">{t(feature.titleKey)}</h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{t(feature.descKey)}</p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{t(feature.descKey)}</p>
                 </div>
               </StaggerItem>
             ))}
           </StaggerContainer>
         </div>
       </section>
-
-      {/* Testimonials Section */}
-      <Testimonials />
 
       {/* FAQ Section */}
       <section id="faq" className="py-20 bg-card relative">

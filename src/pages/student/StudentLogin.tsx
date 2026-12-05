@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { hasRole, signIn } from "@/lib/auth";
-import { parseAuthError } from "@/lib/validation";
+import { parseAuthError, isBackendUnreachable, DEMO_WAKING_MESSAGE } from "@/lib/validation";
 import { studentLoginSchema, type StudentLoginFormData } from "@/lib/schemas";
 import { FadeIn } from "@/components/ui/motion-wrapper";
 import { useLoginRateLimit } from "@/hooks/useLoginRateLimit";
@@ -62,7 +62,7 @@ const StudentLogin = () => {
         toast({
           variant: "destructive",
           title: t("login.loginFailed"),
-          description: t("login.studentLookupError"),
+          description: isBackendUnreachable(studentError) ? DEMO_WAKING_MESSAGE : t("login.studentLookupError"),
         });
         recordFailure();
         setIsLoading(false);

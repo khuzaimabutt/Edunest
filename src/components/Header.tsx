@@ -100,6 +100,9 @@ export const Header = () => {
       >
         {t("header.skipToContent")}
       </a>
+      <div className="bg-slate-800 text-slate-100 text-center text-xs py-1.5 px-4 tracking-wide">
+        {t("footer.demoLabel")}: sample data, no real school or student records
+      </div>
       <div className="container mx-auto px-4 py-3 flex items-center justify-between">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-3 shrink-0">

@@ -308,7 +308,7 @@ describe("parseAuthError", () => {
   it("maps network errors", () => {
     expect(
       parseAuthError({ message: "Network error occurred" })
-    ).toContain("Network error");
+    ).toContain("demo database is waking up");
   });
 
   it("maps session expired", () => {
@@ -344,7 +344,7 @@ describe("parseAuthError", () => {
   it("maps 500+ server errors", () => {
     expect(
       parseAuthError({ status: 500, message: "Internal" })
-    ).toContain("server encountered an error");
+    ).toContain("demo database is waking up");
   });
 
   it("returns fallback for unknown errors", () => {

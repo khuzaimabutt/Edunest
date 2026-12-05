@@ -22,14 +22,14 @@ export const RoleCard = memo(function RoleCard({ title, description, icon: Icon,
     >
       <Link
         to={href}
-        className="group flex flex-col p-6 bg-card/80 dark:bg-card/70 backdrop-blur-xl rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 border border-white/20 dark:border-white/[0.08] hover:border-primary/30 dark:hover:border-primary/25 h-full"
+        className="group flex flex-col p-8 min-h-[240px] bg-card rounded-2xl shadow-card hover:shadow-card-hover transition-all duration-300 border-2 border-border hover:border-primary h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
-        <div className={`w-14 h-14 rounded-xl ${colorClass} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg`}>
-          <Icon className="w-7 h-7 text-white" />
+        <div className={`w-16 h-16 rounded-2xl ${colorClass} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg`}>
+          <Icon className="w-8 h-8 text-white" />
         </div>
-        <h3 className="text-lg font-semibold text-foreground mb-2">{title}</h3>
-        <p className="text-sm text-muted-foreground mb-4 flex-1">{description}</p>
-        <div className="flex items-center text-primary font-medium text-sm group-hover:gap-2 transition-all duration-300">
+        <h3 className="text-xl font-bold text-foreground mb-2">{title}</h3>
+        <p className="text-base text-foreground/75 mb-5 flex-1">{description}</p>
+        <div className="flex items-center text-primary-strong font-semibold text-base group-hover:gap-2 transition-all duration-300">
           {t("roleCard.enterPortal")}
           <svg
             className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform duration-300"

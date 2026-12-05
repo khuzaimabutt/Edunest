@@ -39,8 +39,8 @@
     "scrollToTop": "Scroll to top"
   },
   "landing": {
-    "heroTitle": "Pakistan's Smartest School Management System",
-    "heroSubtitle": "Streamline attendance, homework, marks, and communication — all in one portal for students, teachers, and parents.",
+    "heroTitle": "Attendance, homework and marks in one place",
+    "heroSubtitle": "One calm portal for students, teachers and parents: daily attendance, homework, results and school notices without the paperwork.",
     "getStarted": "Get Started",
     "learnMore": "Learn More",
     "loginAs": "Login as",
@@ -448,7 +448,7 @@
     "assignSubjectsToClass": "Assign Subjects to Class",
     "assignSubjectsDesc": "Select which subjects will be taught in this class.",
     "noSubjectsAvailable": "No subjects available. Add subjects first.",
-    "save": "Save",
+    "save": "Save Changes",
     "noClassesYet": "No Classes Yet",
     "noClassesYetDesc": "Create your first class to get started.",
     "subjects": "Subjects",
@@ -558,7 +558,6 @@
     "newPassword": "New Password",
     "newPasswordPlaceholder": "Leave blank to keep current password",
     "passwordOptionalHint": "Only fill this if you want to reset the password (min 8 chars).",
-    "save": "Save Changes",
     "toastNoChanges": "No changes detected. Modify at least one field.",
     "toastNameTooShort": "Full name must be at least 2 characters.",
     "toastStaffUpdated": "Staff Updated",
@@ -744,8 +743,8 @@
     "educationHub": "Education Hub",
     "loginFailed": "Login Failed",
     "accessDenied": "Access Denied",
-    "connectionError": "Connection Error",
-    "connectionErrorDesc": "Unable to connect to the server. Please check your internet connection.",
+    "connectionError": "The demo database is waking up",
+    "connectionErrorDesc": "The demo database is waking up. Please wait a minute and try again.",
     "authFailed": "Authentication failed. Check your email, password, and connection.",
     "noStudentAccess": "This account does not have Student access. Please use the correct login portal for your role.",
     "noTeacherAccess": "This account does not have Teacher access. Please use the correct login portal for your role.",
@@ -776,7 +775,7 @@
     "trackAcademicPerformance": "Track academic performance",
     "receiveNotifications": "Receive school notifications",
     "tooManyAttempts": "Too Many Attempts",
-    "loginFailed": "Login Failed"
+    "demoWaking": "The demo database is waking up. Please wait a minute and try again."
   },
   "features": {
     "dailyAttendance": "Daily Attendance",
@@ -813,13 +812,11 @@
     "tagline": "Empowering Pakistani schools with modern management tools. Attendance, homework, marks, and communication - all in one platform.",
     "quickLinks": "Quick Links",
     "portals": "Portals",
-    "contact": "Contact",
     "copyright": "2026 School Smart Pakistan. All rights reserved.",
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",
-    "location": "Lahore, Pakistan",
-    "phone": "+92-300-1234567",
-    "email": "info@schoolsmart.pk"
+    "demoLabel": "Portfolio demonstration",
+    "demoNote": "This is a portfolio demonstration, not a live school service."
   },
   "session": {
     "expiringTitle": "Session Expiring Soon",

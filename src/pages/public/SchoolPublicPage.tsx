@@ -294,37 +294,6 @@ const SchoolPublicPage = () => {
 
           {/* Sidebar */}
           <div className="space-y-6">
-            {/* Contact Information */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">{t("schoolPublicPage.contactInfo")}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {school.address && (
-                  <div className="flex items-start gap-3">
-                    <MapPin className="w-5 h-5 text-muted-foreground flex-shrink-0 mt-0.5" />
-                    <span className="text-muted-foreground">{school.address}</span>
-                  </div>
-                )}
-                {school.phone && (
-                  <div className="flex items-center gap-3">
-                    <Phone className="w-5 h-5 text-muted-foreground" />
-                    <a href={`tel:${school.phone}`} className="text-muted-foreground hover:text-primary">
-                      {school.phone}
-                    </a>
-                  </div>
-                )}
-                {school.email && (
-                  <div className="flex items-center gap-3">
-                    <Mail className="w-5 h-5 text-muted-foreground" />
-                    <a href={`mailto:${school.email}`} className="text-muted-foreground hover:text-primary">
-                      {school.email}
-                    </a>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
             {/* Login Portal Links */}
             <Card>
               <CardHeader>
