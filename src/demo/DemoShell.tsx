@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { GraduationCap, RotateCcw, ArrowLeft } from "lucide-react";
+import { GraduationCap, RotateCcw, ArrowLeft, LayoutGrid, Users, BookOpen, UserPlus, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -21,17 +21,24 @@ export function useDemo(): DemoStore {
 }
 
 const links = [
-  { to: "/demo", label: "Overview", end: true },
-  { to: "/demo/student", label: "Student" },
-  { to: "/demo/teacher", label: "Teacher" },
-  { to: "/demo/parent", label: "Parent" },
-  { to: "/demo/principal", label: "Principal" },
+  { to: "/demo", label: "Overview", end: true, icon: LayoutGrid },
+  { to: "/demo/student", label: "Student", icon: Users },
+  { to: "/demo/teacher", label: "Teacher", icon: BookOpen },
+  { to: "/demo/parent", label: "Parent", icon: UserPlus },
+  { to: "/demo/principal", label: "Principal", icon: Crown },
 ];
 
 export function DemoShell({ children }: { children: ReactNode }) {
   const [state, setState] = useState<DemoState>(loadState);
   const [saveFailed, setSaveFailed] = useState(false);
   const [resetCount, setResetCount] = useState(0);
+
+  const navRef = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const el = navRef.current?.querySelector<HTMLElement>("[aria-current=page]");
+    el?.scrollIntoView?.({ inline: "center", block: "nearest" });
+  }, [pathname]);
 
   const latest = useRef(state);
   latest.current = state;
@@ -65,7 +72,7 @@ export function DemoShell({ children }: { children: ReactNode }) {
         <div role="note" className="bg-amber-300 text-slate-950 text-center text-xs sm:text-sm font-semibold py-2 px-4">
           Demo mode: sample data, saved in this browser. No account, no real school or student records.
         </div>
-        <header className="border-b bg-card">
+        <header className="sticky top-0 z-40 border-b bg-card/95 shadow-sm backdrop-blur">
           <div className="container mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <Link to="/demo" className="flex items-center gap-3">
               <span className="w-10 h-10 bg-gradient-primary rounded-lg flex items-center justify-center">
@@ -86,16 +93,17 @@ export function DemoShell({ children }: { children: ReactNode }) {
               </Button>
             </div>
           </div>
-          <nav aria-label="Demo roles" className="container mx-auto px-4 pb-3 flex flex-wrap gap-2">
+          <nav ref={navRef} aria-label="Demo roles" className="container mx-auto px-4 pb-3 flex flex-nowrap gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {links.map((l) => (
               <NavLink
                 key={l.to}
                 to={l.to}
                 end={l.end}
                 className={({ isActive }) =>
-                  `rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${isActive ? "bg-primary text-primary-foreground border-primary" : "text-muted-foreground hover:text-foreground"}`
+                  `inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 px-4 py-2 text-sm font-bold transition-colors ${isActive ? "bg-slate-950 text-white border-slate-950 dark:bg-white dark:text-slate-950 dark:border-white" : "border-border text-foreground/80 hover:border-foreground hover:text-foreground"}`
                 }
               >
+                <l.icon className="h-4 w-4" aria-hidden="true" />
                 {l.label}
               </NavLink>
             ))}
