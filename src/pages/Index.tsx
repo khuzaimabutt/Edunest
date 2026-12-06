@@ -1,13 +1,16 @@
 import { Helmet } from "react-helmet-async";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { RolePortals } from "@/components/home/RolePortals";
+import { RoleCard } from "@/components/RoleCard";
+import { StatsCard } from "@/components/StatsCard";
 import { ScrollToTop } from "@/components/ScrollToTop";
-import { attendanceSummary, createSeed, examAverage, SCHOOL_NAME } from "@/demo/data";
+import { WaveDivider } from "@/components/ui/section-divider";
+import { supabase } from "@/integrations/supabase/client";
 import {
-  Users, BookOpen, UserCheck, BookMarked, Crown, UserPlus,
+  Users, BookOpen, GraduationCap, Award, UserCheck, BookMarked, Crown, UserPlus,
   ClipboardCheck, BarChart3, Bell, MessageSquare, Calendar,
   ArrowRight, ChevronDown,
 } from "lucide-react";
@@ -34,13 +37,12 @@ const featureConfigs = [
   { icon: Calendar, titleKey: "features.calendar", descKey: "features.calendarDesc" },
 ];
 
-const seed = createSeed();
-const sampleTiles = [
-  { value: String(seed.students.length), label: "sample students in one class" },
-  { value: `${attendanceSummary(seed).rate}%`, label: "class attendance over 10 school days" },
-  { value: String(seed.homework.length), label: "homework tasks set" },
-  { value: `${examAverage(seed)}%`, label: "average across three sample exams" },
-];
+interface Stats {
+  students: number;
+  teachers: number;
+  classes: number;
+  schools: number;
+}
 
 const FAQ_COUNT = 12;
 
@@ -49,10 +51,38 @@ const Index = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [showAllFaqs, setShowAllFaqs] = useState(false);
 
+  const { data: stats, isLoading, isError } = useQuery<Stats>({
+    queryKey: ["landing-stats"],
+    queryFn: async () => {
+      const [studentsResult, teachersResult, classesResult, schoolsResult] = await Promise.all([
+        supabase.from("students").select("id", { count: "exact", head: true }),
+        supabase.from("user_roles").select("id", { count: "exact", head: true }).in("role", ["teacher", "class_teacher"]),
+        supabase.from("classes").select("id", { count: "exact", head: true }),
+        supabase.from("schools").select("id", { count: "exact", head: true }).eq("is_active", true),
+      ]);
+      return {
+        students: studentsResult.count || 0,
+        teachers: teachersResult.count || 0,
+        classes: classesResult.count || 0,
+        schools: schoolsResult.count || 0,
+      };
+    },
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
   const faqs = Array.from({ length: FAQ_COUNT }, (_, i) => ({
     q: t(`landing.faq${i + 1}q`),
     a: t(`landing.faq${i + 1}a`),
   }));
+
+  const hasStats = !isLoading && !isError && !!stats &&
+    stats.students + stats.teachers + stats.classes + stats.schools > 0;
+  const statsData = stats ? [
+    { icon: Users, value: stats.students.toLocaleString(), label: t("landing.students"), n: stats.students },
+    { icon: GraduationCap, value: stats.teachers.toLocaleString(), label: t("landing.teachers"), n: stats.teachers },
+    { icon: BookOpen, value: stats.classes.toLocaleString(), label: t("landing.classes"), n: stats.classes },
+    { icon: Award, value: stats.schools.toLocaleString(), label: t("landing.schools"), n: stats.schools },
+  ].filter((x) => x.n > 0) : [];
 
   return (
     <div className="min-h-screen flex flex-col homepage-narrow">
@@ -71,106 +101,127 @@ const Index = () => {
       </Helmet>
       <Header />
 
+      {/* Hero Section */}
       <main id="main-content">
-      {/* Hero: dark full-bleed band, oversized type, curved bottom edge (Jaguar, ERA) */}
-      <section className="relative z-40 overflow-hidden rounded-b-[2.5rem] bg-slate-950 pb-20 pt-10 text-white lg:rounded-b-[5rem] lg:pb-28 lg:pt-16">
-        <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-sky-500/25 blur-3xl" aria-hidden="true" />
-        <div className="container relative z-10 mx-auto px-4">
-          <div className="grid items-center gap-12 lg:grid-cols-12">
-            <FadeIn delay={0.05} className="lg:col-span-7">
-              <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/30 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-sky-200">
-                <span className="h-2 w-2 rounded-full bg-amber-300" />
-                {t("landing.welcomeBadge")}
-              </p>
-              <h1 className="mb-6 text-5xl font-extrabold leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl xl:text-8xl">
-                Attendance, homework and marks <span className="text-amber-300">in one place</span>
-              </h1>
-              <p className="mb-8 max-w-xl text-lg leading-relaxed text-slate-200">
-                {t("landing.heroSubtitle")}
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <Button asChild size="lg" className="h-14 bg-amber-300 px-8 text-base font-bold text-slate-950 hover:bg-amber-200">
-                  <Link to="/demo">Try the demo <ArrowRight className="ml-2 h-4 w-4" /></Link>
-                </Button>
-                <Button asChild size="lg" variant="outline" className="h-14 border-2 border-white bg-transparent px-8 text-base font-bold text-white hover:bg-white hover:text-slate-950">
-                  <a href="#portals">Preview the four roles</a>
-                </Button>
+      <section className="relative bg-gradient-hero flex items-center pt-8 pb-20 lg:pt-12 lg:pb-28 overflow-hidden noise-overlay">
+        {/* Animated mesh gradient blobs */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="hero-blob" />
+          <div className="hero-blob" />
+          <div className="hero-blob" />
+        </div>
+
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <FadeIn delay={0.1}>
+              <div>
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 dark:bg-primary/15 border border-primary/20 dark:border-primary/30 text-primary text-xs font-medium mb-5 backdrop-blur-sm">
+                  <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                  {t("landing.welcomeBadge")}
+                </div>
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-foreground mb-6 leading-[1.08] tracking-tight">
+                  {t("landing.heroTitle")}
+                </h1>
+                <p className="text-base lg:text-lg text-foreground/80 mb-8 max-w-xl leading-relaxed">
+                  {t("landing.heroSubtitle")}
+                </p>
+                <div className="flex flex-wrap gap-4">
+                  <Button asChild size="default" variant="secondary" className="h-12 px-8 text-base border-2 border-primary">
+                    <Link to="/demo">Try demo mode</Link>
+                  </Button>
+                  <Button asChild size="default" className="btn-gradient-animated text-white shadow-button hover:shadow-lg hover:-translate-y-0.5 transition-all h-12 px-8 text-base">
+                    <a href="#portals">
+                      {t("landing.getStarted")}
+                      <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                    </a>
+                  </Button>
+                  <Button asChild variant="outline" size="default" className="h-12 px-8 text-base backdrop-blur-sm">
+                    <a href="#features">{t("landing.learnMore")}</a>
+                  </Button>
+                </div>
+                <p className="text-sm text-muted-foreground mt-3">Demo mode uses sample data saved in this browser. No account needed.</p>
               </div>
-              <p className="mt-4 text-sm text-slate-300">The demo uses sample data saved in this browser. No account needed.</p>
             </FadeIn>
-            <FadeIn delay={0.25} className="lg:col-span-5">
-              <div className="overflow-hidden rounded-3xl border border-white/20 shadow-2xl">
-                <img
-                  src={heroImage}
-                  alt="Students in classroom"
-                  className="h-auto w-full object-cover"
-                  loading="eager"
-                  decoding="async"
-                  fetchPriority="high"
-                />
+            <FadeIn delay={0.3}>
+              <div className="relative">
+                <div className="absolute inset-0 bg-gradient-primary rounded-3xl blur-3xl opacity-20 dark:opacity-25 -z-10 scale-95" />
+                <div className="rounded-3xl overflow-hidden shadow-card-hover border border-white/20 dark:border-white/[0.08]">
+                  <img
+                    src={heroImage}
+                    alt="Students in classroom"
+                    className="w-full h-auto object-cover"
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
+                  />
+                </div>
               </div>
             </FadeIn>
           </div>
         </div>
+
+        {/* Wave divider into Stats section */}
+        <WaveDivider />
       </section>
 
-      {/* Sample numbers: one strong colour block, honestly labelled (Jaguar, ERA big number tiles) */}
-      <section aria-labelledby="sample-numbers" className="relative z-30 -mt-10 rounded-b-[2.5rem] bg-amber-300 pb-20 pt-24 text-slate-950 lg:rounded-b-[5rem]">
+      {/* Stats Bar: shown only when real, non-zero counts are available */}
+      {hasStats && (
+      <section className="py-16 pt-24 bg-card relative">
         <div className="container mx-auto px-4">
           <FadeInView>
-            <h2 id="sample-numbers" className="mb-2 text-sm font-extrabold uppercase tracking-widest">Sample numbers from the demo</h2>
-            <p className="mb-8 max-w-2xl text-base font-medium">
-              These come from {SCHOOL_NAME}, not from real schools. They show the kind of summary each role sees.
-            </p>
+            <div className="text-center mb-10">
+              <h2 className="text-xl lg:text-2xl font-extrabold text-foreground">
+                {t("landing.portalOverview")}
+              </h2>
+            </div>
           </FadeInView>
-          <StaggerContainer className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-            {sampleTiles.map((tile) => (
-              <StaggerItem key={tile.label}>
-                <div className="h-full rounded-3xl bg-slate-950 p-5 text-white shadow-xl sm:p-7">
-                  <div className="text-5xl font-extrabold leading-none tracking-tight text-amber-300 sm:text-6xl lg:text-7xl">{tile.value}</div>
-                  <div className="mt-3 text-sm font-semibold text-slate-100 sm:text-base">{tile.label}</div>
-                </div>
-              </StaggerItem>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
+            {statsData.map((stat) => (
+              <StatsCard
+                key={stat.label}
+                icon={stat.icon}
+                value={stat.value}
+                label={stat.label}
+              />
             ))}
-          </StaggerContainer>
-          <p className="mt-5 text-sm font-semibold">Sample data. Not a claim about any real school.</p>
+          </div>
         </div>
       </section>
+      )}
 
-      {/* Role portals: strong colour block, cards open a side panel preview (Primland) */}
-      <section id="portals" className="relative z-20 -mt-10 scroll-mt-16 rounded-b-[2.5rem] bg-sky-900 pb-20 pt-24 text-white lg:rounded-b-[5rem]">
-        <div className="container mx-auto px-4">
+      {/* Portal Selection */}
+      <section id="portals" className="py-20 pt-24 bg-gradient-hero relative noise-overlay">
+        <div className="container mx-auto px-4 relative z-10">
           <FadeInView>
-            <div className="mb-10 max-w-3xl">
-              <h2 className="mb-3 text-4xl font-extrabold leading-tight tracking-tight lg:text-6xl">One portal, four views</h2>
-              <p className="text-lg text-sky-100">
-                Pick a role to preview its dashboard, then open the live demo for that role. No account needed.
+            <div className="text-center mb-14">
+              <span className="inline-block px-3 py-1 bg-primary/10 dark:bg-primary/15 text-primary rounded-full text-xs font-medium mb-3 backdrop-blur-sm border border-transparent dark:border-primary/20">{t("landing.loginAs")}</span>
+              <h2 className="text-2xl lg:text-3xl font-extrabold text-foreground mb-3">
+                {t("landing.accessPortal")}
+              </h2>
+              <p className="text-sm text-muted-foreground max-w-xl mx-auto">
+                {t("landing.selectRoleDesc")}
               </p>
             </div>
           </FadeInView>
-          <RolePortals />
-          <div className="mt-10 border-t border-white/25 pt-6">
-            <p className="mb-3 text-sm font-semibold text-sky-100">Already have an account? Sign in as:</p>
-            <ul className="flex flex-wrap gap-2">
-              {roleConfigs.map((role) => (
-                <li key={role.titleKey}>
-                  <Link to={role.href} className="inline-block rounded-full border border-white/60 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
-                    {t(role.titleKey)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+
+          <StaggerContainer className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+            {roleConfigs.map((role) => (
+              <StaggerItem key={role.titleKey}>
+                <RoleCard title={t(role.titleKey)} description={t(role.descKey)} icon={role.icon} href={role.href} colorClass={role.colorClass} />
+              </StaggerItem>
+            ))}
+          </StaggerContainer>
         </div>
+        <WaveDivider />
       </section>
 
       {/* Features Section */}
-      <section id="features" className="relative z-10 -mt-10 scroll-mt-16 bg-card pb-20 pt-32">
+      <section id="features" className="py-20 pt-24 bg-card relative">
         <div className="container mx-auto px-4">
           <FadeInView>
             <div className="text-center mb-14 max-w-2xl mx-auto">
               <span className="inline-block px-3 py-1 bg-primary/10 dark:bg-primary/15 text-primary rounded-full text-xs font-medium mb-3 border border-transparent dark:border-primary/20">{t("landing.portalFeatures")}</span>
-              <h2 className="text-3xl lg:text-5xl font-extrabold text-foreground mb-3 tracking-tight">
+              <h2 className="text-2xl lg:text-3xl font-extrabold text-foreground mb-3">
                 {t("landing.whatYouCanDo")}
               </h2>
               <p className="text-muted-foreground text-base">
@@ -182,14 +233,14 @@ const Index = () => {
           <StaggerContainer className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
             {featureConfigs.map((feature) => (
               <StaggerItem key={feature.titleKey}>
-                <div className="relative bg-card/80 dark:bg-card/70 backdrop-blur-xl rounded-xl p-6 border border-white/20 dark:border-white/[0.08] shadow-card hover:shadow-card-hover hover:-translate-y-2 transition-all duration-300 h-full group overflow-hidden dark:hover:border-primary/20 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                <div className="relative bg-card/80 dark:bg-card/70 backdrop-blur-xl rounded-xl p-6 border border-white/20 dark:border-white/[0.08] shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300 h-full group overflow-hidden dark:hover:border-primary/20">
                   {/* Gradient border glow on hover */}
                   <div className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10 bg-gradient-to-br from-primary/10 via-transparent to-accent/10 dark:from-primary/15 dark:to-accent/15" />
                   <div className="w-12 h-12 rounded-xl bg-primary/10 dark:bg-primary/15 flex items-center justify-center mb-4 group-hover:bg-primary/20 group-hover:scale-110 transition-all duration-300">
                     <feature.icon className="w-6 h-6 text-primary" />
                   </div>
-                  <h3 className="text-lg font-bold text-foreground mb-1.5">{t(feature.titleKey)}</h3>
-                  <p className="text-sm text-foreground/80 leading-relaxed">{t(feature.descKey)}</p>
+                  <h3 className="text-base font-semibold text-foreground mb-1.5">{t(feature.titleKey)}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{t(feature.descKey)}</p>
                 </div>
               </StaggerItem>
             ))}
