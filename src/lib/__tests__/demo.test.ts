@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { state, realUpdate, realInvoke } = vi.hoisted(() => ({
+const { state, realUpdate, realInvoke, realSignOut } = vi.hoisted(() => ({
   state: { email: null as string | null },
+  realSignOut: vi.fn(async (..._args: unknown[]) => ({ error: null as Error | null })),
   realUpdate: vi.fn(async (..._args: unknown[]) => ({ data: { user: {} }, error: null as Error | null })),
   realInvoke: vi.fn(async (..._args: unknown[]) => ({ data: { ok: true }, error: null as Error | null })),
 }));
@@ -12,6 +13,7 @@ vi.mock("@/integrations/supabase/client", () => ({
       getSession: async () => ({ data: { session: state.email ? { user: { email: state.email } } : null } }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
       updateUser: realUpdate,
+      signOut: realSignOut,
     },
     functions: { invoke: realInvoke },
   },
@@ -54,6 +56,16 @@ describe("demo guard", () => {
     expect(b.error).toBeNull();
     expect(realUpdate).toHaveBeenCalledTimes(1);
     expect(realInvoke).toHaveBeenCalledTimes(1);
+  });
+
+  it("signs a demo user out of this browser only, a real user globally", async () => {
+    realSignOut.mockClear();
+    state.email = "principal@demo.com";
+    await supabase.auth.signOut();
+    expect(realSignOut).toHaveBeenLastCalledWith({ scope: "local" });
+    state.email = "owner@school.pk";
+    await supabase.auth.signOut();
+    expect(realSignOut).toHaveBeenLastCalledWith();
   });
 
   it("lets a signed-out visitor through", async () => {

@@ -77,6 +77,12 @@ export function installDemoGuard(): void {
   (supabase.auth as { updateUser: unknown }).updateUser = async (...args: Parameters<typeof updateUser>) =>
     (await currentUserIsDemo()) ? blocked() : updateUser(...args);
 
+  // The demo accounts are shared. A default (global) sign-out would end every
+  // visitor's session on that account, so demo users sign out of this browser only.
+  const signOut = supabase.auth.signOut.bind(supabase.auth);
+  (supabase.auth as { signOut: unknown }).signOut = async (...args: Parameters<typeof signOut>) =>
+    (await currentUserIsDemo()) && !args[0] ? signOut({ scope: "local" }) : signOut(...args);
+
   const invoke = supabase.functions.invoke.bind(supabase.functions);
   (supabase.functions as { invoke: unknown }).invoke = async (...args: Parameters<typeof invoke>) =>
     (await currentUserIsDemo()) ? blocked() : invoke(...args);
