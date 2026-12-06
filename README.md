@@ -6,12 +6,16 @@ A comprehensive school management system designed for Pakistani schools.
 
 **URL**: https://edunest-learn.vercel.app/ (try /demo)
 
-## Demo mode
+## Demo school
 
-The hosted database for this project is paused, so signing in on the live site does not work.
-Demo mode at `/demo` shows simplified student, teacher, parent and principal views with fictional
-sample data saved in your browser. It needs no account and does not connect to any backend.
-The demo accounts listed further down only apply if you connect your own Supabase project.
+`/demo` opens the real portals, signed in as demo accounts in a fictional school. Pick a role (Principal,
+Teacher, Parent, Student, Coordinator, Class teacher) and it signs in with one click. A slim bar shows
+"Demo school", with Switch role and Exit demo. Changing passwords, creating accounts and sending
+notifications are turned off for demo accounts (`src/lib/demo.ts`).
+
+Run `supabase/demo-school-setup.sql` once in the Supabase SQL editor to scrub the school's contact
+details, lock the demo accounts' email and password, and schedule the nightly reset. The older
+browser-only demo screens are still in `src/demo/` but are no longer routed.
 
 ## Features
 

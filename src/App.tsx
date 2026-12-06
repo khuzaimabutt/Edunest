@@ -14,6 +14,7 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import { PWAUpdatePrompt } from "@/components/pwa/PWAUpdatePrompt";
+import { DemoBar } from "@/components/demo/DemoBar";
 import { PWAInstallPrompt } from "@/components/pwa/PWAInstallPrompt";
 import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
 import { OnlineGuard } from "@/components/pwa/OnlineGuard";
@@ -37,8 +38,8 @@ const CoordinatorLogin = lazy(() => import("./pages/coordinator/CoordinatorLogin
 const PrincipalLogin = lazy(() => import("./pages/principal/PrincipalLogin"));
 const ParentLogin = lazy(() => import("./pages/parent/ParentLogin"));
 
-// Browser-only demo mode (sample data, no backend, no auth)
-const DemoApp = lazy(() => import("./demo/DemoApp"));
+// Demo school: one-click entry to the real portals with demo accounts
+const DemoEnter = lazy(() => import("./pages/DemoEnter"));
 
 // Lazy-loaded auth pages
 const ForgotPassword = lazy(() => import("./pages/auth/ForgotPassword"));
@@ -64,6 +65,7 @@ const App = () => (
         <KeyboardShortcuts />
         <BrowserRouter>
         <SessionTimeout />
+        <DemoBar />
         <Suspense fallback={<FullPageLoader />}>
           <OnlineGuard>
           <AnimatedRoutes>
@@ -130,9 +132,9 @@ const App = () => (
               </ProtectedRoute>
             } />
 
-            {/* Demo mode: separate from the real, protected routes */}
-            <Route path="/demo" element={<DemoApp />} />
-            <Route path="/demo/:role" element={<DemoApp />} />
+            {/* Demo school: signs in as a demo account and opens the real portal */}
+            <Route path="/demo" element={<DemoEnter />} />
+            <Route path="/demo/:role" element={<DemoEnter />} />
 
             {/* Auth Routes */}
             <Route path="/auth/forgot-password" element={<ForgotPassword />} />

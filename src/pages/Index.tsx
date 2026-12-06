@@ -127,7 +127,7 @@ const Index = () => {
                 </p>
                 <div className="flex flex-wrap gap-4">
                   <Button asChild size="default" variant="secondary" className="h-12 px-8 text-base border-2 border-primary">
-                    <Link to="/demo/principal">Enter the demo school</Link>
+                    <Link to="/demo">Enter the demo school</Link>
                   </Button>
                   <Button asChild size="default" className="btn-gradient-animated text-white shadow-button hover:shadow-lg hover:-translate-y-0.5 transition-all h-12 px-8 text-base">
                     <a href="#portals">
@@ -139,7 +139,7 @@ const Index = () => {
                     <a href="#features">{t("landing.learnMore")}</a>
                   </Button>
                 </div>
-                <p className="text-sm text-muted-foreground mt-3">Demo mode uses sample data saved in this browser. No account needed.</p>
+                <p className="text-sm text-muted-foreground mt-3">The demo school uses the real portals with sample data. No account needed.</p>
               </div>
             </FadeIn>
             <FadeIn delay={0.3}>

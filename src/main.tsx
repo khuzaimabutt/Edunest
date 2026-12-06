@@ -2,6 +2,9 @@ import { createRoot } from "react-dom/client";
 import * as Sentry from "@sentry/react";
 import App from "./App.tsx";
 import "./index.css";
+import { installDemoGuard } from "./lib/demo";
+
+installDemoGuard();
 
 // Initialize Sentry (only in production with DSN configured)
 if (import.meta.env.VITE_SENTRY_DSN) {

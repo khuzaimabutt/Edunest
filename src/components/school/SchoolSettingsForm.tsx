@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { currentUserIsDemo, DEMO_SCHOOL } from "@/lib/demo";
 import { useTranslation } from "react-i18next";
 import { Save, Upload, ExternalLink, Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -93,7 +94,8 @@ export function SchoolSettingsForm({ schoolId, onSaved }: SchoolSettingsFormProp
         .single();
 
       if (error) throw error;
-      setSettings(data);
+      // Never show stored contact details to a demo visitor.
+      setSettings((await currentUserIsDemo()) ? { ...data, ...DEMO_SCHOOL } : data);
       setExtended(loadExtendedSettings(schoolId));
     } catch (error) {
       if (import.meta.env.DEV) console.error("Error fetching settings:", error);
