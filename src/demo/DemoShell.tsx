@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { GraduationCap, RotateCcw, ArrowLeft } from "lucide-react";
+import { GraduationCap, RotateCcw, ArrowLeft, MoreHorizontal } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -21,11 +22,11 @@ export function useDemo(): DemoStore {
 }
 
 const links = [
-  { to: "/demo", label: "Overview", end: true },
-  { to: "/demo/student", label: "Student" },
+  { to: "/demo/principal", label: "Principal" },
   { to: "/demo/teacher", label: "Teacher" },
   { to: "/demo/parent", label: "Parent" },
-  { to: "/demo/principal", label: "Principal" },
+  { to: "/demo/student", label: "Student" },
+  { to: "/demo/overview", label: "All roles" },
 ];
 
 export function DemoShell({ children }: { children: ReactNode }) {
@@ -62,12 +63,12 @@ export function DemoShell({ children }: { children: ReactNode }) {
     <DemoContext.Provider value={{ state, update }}>
       <Helmet><title>Demo mode: School Smart Pakistan</title></Helmet>
       <div className="min-h-screen bg-background text-foreground" dir="ltr" lang="en">
-        <div role="note" className="bg-amber-300 text-slate-950 text-center text-xs sm:text-sm font-semibold py-2 px-4">
-          Demo mode: sample data, saved in this browser. No account, no real school or student records.
+        <div role="note" className="bg-muted text-muted-foreground border-b text-center text-xs py-1 px-4">
+          Demo school with sample data, saved only in this browser. No account needed.
         </div>
         <header className="border-b bg-card">
           <div className="container mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <Link to="/demo" className="flex items-center gap-3">
+            <Link to="/demo/principal" className="flex items-center gap-3">
               <span className="w-10 h-10 bg-gradient-primary rounded-lg flex items-center justify-center">
                 <GraduationCap className="w-6 h-6 text-white" />
               </span>
@@ -78,9 +79,18 @@ export function DemoShell({ children }: { children: ReactNode }) {
             </Link>
             <div className="flex items-center gap-2">
               <ThemeToggle />
-              <Button variant="outline" size="sm" onClick={reset} className="gap-1.5">
-                <RotateCcw className="w-3.5 h-3.5" /> Reset data
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" aria-label="More demo options">
+                    <MoreHorizontal className="w-4 h-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onSelect={reset} className="gap-2">
+                    <RotateCcw className="w-3.5 h-3.5" /> Reset sample data
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
               <Button asChild variant="ghost" size="sm" className="gap-1.5">
                 <Link to="/"><ArrowLeft className="w-3.5 h-3.5" /> Exit demo</Link>
               </Button>
@@ -91,7 +101,6 @@ export function DemoShell({ children }: { children: ReactNode }) {
               <NavLink
                 key={l.to}
                 to={l.to}
-                end={l.end}
                 className={({ isActive }) =>
                   `rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${isActive ? "bg-primary text-primary-foreground border-primary" : "text-muted-foreground hover:text-foreground"}`
                 }

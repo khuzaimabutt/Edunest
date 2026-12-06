@@ -55,7 +55,7 @@ export interface DemoState {
 
 export const SCHOOL_NAME = "Sample Valley School (fictional)";
 export const CLASS_NAME = "Class 8-A";
-export const TEACHER_NAME = "Teacher Sample";
+export const TEACHER_NAME = "Ms. Hina Farooq";
 /** The student shown in the student and parent views. */
 export const FOCUS_STUDENT_ID = "s1";
 
@@ -81,10 +81,11 @@ function pastSchoolDays(today: Date, count: number): string[] {
   return out;
 }
 
-const NAMES = ["Student Alpha", "Student Bravo", "Student Charlie", "Student Delta", "Student Echo", "Student Foxtrot"];
+// Common first and family names, invented combinations. Not real pupils.
+const NAMES = ["Ayesha Noor", "Hamza Raza", "Zainab Malik", "Bilal Ahmed", "Maryam Siddiqui", "Usman Tariq"];
 
 export function createSeed(today: Date = new Date()): DemoState {
-  const students = NAMES.map((name, i) => ({ id: `s${i + 1}`, roll: `DEMO-${String(i + 1).padStart(3, "0")}`, name }));
+  const students = NAMES.map((name, i) => ({ id: `s${i + 1}`, roll: `8A-${String(i + 1).padStart(2, "0")}`, name }));
 
   const attendance: DemoState["attendance"] = {};
   pastSchoolDays(today, 10).forEach((date, day) => {

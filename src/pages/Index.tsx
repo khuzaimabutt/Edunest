@@ -127,7 +127,7 @@ const Index = () => {
                 </p>
                 <div className="flex flex-wrap gap-4">
                   <Button asChild size="default" variant="secondary" className="h-12 px-8 text-base border-2 border-primary">
-                    <Link to="/demo">Try demo mode</Link>
+                    <Link to="/demo/principal">Enter the demo school</Link>
                   </Button>
                   <Button asChild size="default" className="btn-gradient-animated text-white shadow-button hover:shadow-lg hover:-translate-y-0.5 transition-all h-12 px-8 text-base">
                     <a href="#portals">

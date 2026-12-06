@@ -11,8 +11,10 @@ const views = {
 
 export default function DemoApp() {
   const { role } = useParams();
-  const View = role ? views[role as keyof typeof views] : Overview;
-  if (!View) return <Navigate to="/demo" replace />;
+  // The school's principal is the best first view for someone judging the product.
+  if (!role) return <Navigate to="/demo/principal" replace />;
+  const View = role === "overview" ? Overview : views[role as keyof typeof views];
+  if (!View) return <Navigate to="/demo/principal" replace />;
   return (
     <DemoShell>
       <View />
