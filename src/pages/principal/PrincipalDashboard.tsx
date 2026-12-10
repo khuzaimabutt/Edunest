@@ -1,4 +1,5 @@
 import { Helmet } from "react-helmet-async";
+import { maskSchool } from "@/lib/demo";
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -128,7 +129,8 @@ const PrincipalDashboard = () => {
         .single();
 
       if (profile) {
-        const school = profile.schools as { id: string; name: string } | null;
+        const stored = profile.schools as { id: string; name: string } | null;
+        const school = stored ? await maskSchool(stored) : null;
         setPrincipalData({
           id: profile.id,
           name: profile.full_name || "Principal",

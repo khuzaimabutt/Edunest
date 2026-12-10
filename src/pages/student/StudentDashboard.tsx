@@ -1,4 +1,5 @@
 import { Helmet } from "react-helmet-async";
+import { maskSchool } from "@/lib/demo";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { GraduationCap, LogOut, BookOpen, Calendar, BarChart3, Megaphone, Clock, CheckCircle, AlertCircle, Settings, Sparkles, FileText, Download, Award, Printer, CalendarDays, RefreshCw } from "lucide-react";
@@ -168,7 +169,7 @@ const StudentDashboard = () => {
           .select("name, address, logo_url")
           .eq("id", student.school_id)
           .maybeSingle();
-        if (school) schoolInfo = school;
+        if (school) schoolInfo = await maskSchool(school);
       }
 
       setStudentData({

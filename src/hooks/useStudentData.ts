@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { maskSchool } from "@/lib/demo";
 import { supabase } from "@/integrations/supabase/client";
 
 interface StudentRecord {
@@ -54,7 +55,7 @@ async function fetchStudentRecord(userId: string): Promise<StudentData | null> {
       .select("name, address, logo_url")
       .eq("id", s.school_id)
       .maybeSingle();
-    if (school) schoolInfo = school;
+    if (school) schoolInfo = await maskSchool(school);
   }
 
   return {

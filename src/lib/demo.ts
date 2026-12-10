@@ -33,6 +33,11 @@ export const DEMO_ROLES: DemoRole[] = [
   { key: "class-teacher", label: "Class teacher", blurb: "Run one class day to day", email: "classteacher@demo.com", dashboard: "/class-teacher/dashboard" },
 ];
 
+/** Demo visitors see the fictional school, whatever is stored for it. */
+export async function maskSchool<T extends object>(school: T): Promise<T> {
+  return (await currentUserIsDemo()) ? { ...school, ...DEMO_SCHOOL, logo_url: null } : school;
+}
+
 export function isDemoEmail(email?: string | null): boolean {
   return !!email && email.toLowerCase().endsWith(DEMO_EMAIL_DOMAIN);
 }
